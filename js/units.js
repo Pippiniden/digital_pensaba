@@ -8,6 +8,7 @@ const DEFAULT_UNITS = [
   {
     "id":"artoria", "name":"アルトリア・ペンドラゴン", "cls":"セイバー", "cost":5, "hp":1000,
     "traits":["秩序","善","地","女性","竜","騎乗","王","アーサー","アルトリア顔","円卓の騎士","人型"],
+    "bossHp":75,
     "fit":{"face":{"x":50,"y":0,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":5,"z":105},"cut":{"x":0,"y":14,"z":100},"tile":{"x":50,"y":50,"z":100}},
     "lines":{
       "start":["始めましょう、マスター","死力を尽くして来るがいい","戦いであれば、蹴散らすのみです","落ち着いて、油断なきように"],
@@ -38,6 +39,7 @@ const DEFAULT_UNITS = [
   {
     "id":"emiya", "name":"エミヤ", "cls":"アーチャー", "cost":4, "hp":650,
     "traits":["中立","中庸","人","男性","愛する者"],
+    "bossHp":130,
     "fit":{"face":{"x":50,"y":0,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":2,"z":105},"cut":{"x":0,"y":9,"z":100},"tile":{"x":50,"y":50,"z":100}},
     "lines":{
       "start":["懲りない連中だ","全霊でお相手しよう","正面から？　ふん、勘弁してくれ"],
@@ -188,6 +190,7 @@ const DEFAULT_UNITS = [
   {
     "id":"heracles", "name":"ヘラクレス", "cls":"バーサーカー", "cost":4, "hp":650,
     "traits":["混沌","狂","天","男性","神性","ギリシャ神話系男性","アルゴー号ゆかりの者"],
+    "bossHp":180,
     "fit":{"face":{"x":50,"y":0,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":0,"z":105},"cut":{"x":0,"y":7,"z":100},"tile":{"x":50,"y":50,"z":100}},
     "lines":{
       "start":["■■■■■――！"],
@@ -278,6 +281,7 @@ const DEFAULT_UNITS = [
   {
     "id":"kagemiya", "name":"カゲミヤ", "cls":"シャドウチェイサー", "cost":4, "hp":650,
     "traits":["中立","中庸","人","男性","愛する者"],
+    "bossHp":110,
     "fit":{"face":{"x":50,"y":0,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":7,"z":89},"cut":{"x":0,"y":2,"z":97},"tile":{"x":50,"y":50,"z":100}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%ab%a5%b2%a5%df%a5%e4",
     "memo":"君の人生は、不幸なものであったのか────",
@@ -310,6 +314,7 @@ const DEFAULT_UNITS = [
   {
     "id":"odysseus", "name":"オデュッセウス", "cls":"アーチャー", "cost":5, "hp":700,
     "traits":["女性","中立","善","地","人型","ギリシャ"],
+    "bossHp":160,
     "fit":{"face":{"x":50,"y":16,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":14,"z":91},"cut":{"x":0,"y":3,"z":100},"tile":{"x":50,"y":50,"z":100}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%aa%a5%c7%a5%e5%a5%c3%a5%bb%a5%a6%a5%b9",
     "lines":{
@@ -356,6 +361,7 @@ const DEFAULT_UNITS = [
   {
     "id":"lancelot", "name":"ランスロット【オルタ】", "cls":"セイバー", "cost":4, "hp":750,
     "traits":["女性","混沌","善","人型","地","円卓の騎士","オルタ","騎乗"],
+    "bossHp":145,
     "fit":{"face":{"x":50,"y":0,"z":100},"card":{"x":50,"y":9,"z":100},"np":{"x":50,"y":14,"z":92},"cut":{"x":0,"y":5,"z":91},"tile":{"x":50,"y":50,"z":100}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%e9%a5%f3%a5%b9%a5%ed%a5%c3%a5%c8%28%a5%aa%a5%eb%a5%bf%29",
     "lines":{
@@ -418,6 +424,7 @@ const DEFAULT_UNITS = [
   {
     "id":"athelstan", "name":"エゼルスタン", "cls":"セイバー", "cost":5, "hp":800,
     "traits":["秩序","善","人","女性","騎乗","竜","王","人型"],
+    "bossHp":80,
     "fit":{"face":{"x":59,"y":0,"z":127},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":0,"z":116},"cut":{"x":0,"y":12,"z":100},"tile":{"x":50,"y":33,"z":146}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%a8%a5%bc%a5%eb%a5%b9%a5%bf%a5%f3",
     "lines":{
@@ -494,6 +501,7 @@ const DEFAULT_UNITS = [
   {
     "id":"hanzo", "name":"服部半蔵", "cls":"ランサー", "cost":4, "hp":650,
     "traits":["男性","秩序","悪","人","人型"],
+    "bossHp":160,
     "fit":{"face":{"x":50,"y":0,"z":122},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":2,"z":94},"cut":{"x":0,"y":7,"z":95},"tile":{"x":50,"y":50,"z":100}},
     "link":"https://seesaawiki.jp/kagemiya/d/%c9%fe%c9%f4%c8%be%c2%a2%a1%da%c0%b5%c0%ae%a1%db",
     "lines":{
@@ -592,6 +600,7 @@ const DEFAULT_UNITS = [
   {
     "id":"yorimitsu", "name":"源頼光", "cls":"セイバー", "cost":4, "hp":760,
     "traits":["男性","秩序","善","人","人型"],
+    "bossHp":115,
     "fit":{"face":{"x":50,"y":0,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":14,"z":105},"cut":{"x":0,"y":0,"z":100},"tile":{"x":50,"y":50,"z":100}},
     "link":"https://seesaawiki.jp/kagemiya/d/%b8%bb%cd%ea%b8%f7",
     "lines":{
@@ -692,6 +701,7 @@ const DEFAULT_UNITS = [
   {
     "id":"tezcatlipoca", "name":"テスカトリポカ", "cls":"バーサーカー", "cost":5, "hp":900,
     "traits":["男性","混沌","悪","天","人型","神性","魔性"],
+    "bossHp":105,
     "fit":{"face":{"x":50,"y":0,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":8,"z":105},"cut":{"x":0,"y":4,"z":100},"tile":{"x":50,"y":39,"z":126}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%c6%a5%b9%a5%ab%a5%c8%a5%ea%a5%dd%a5%ab",
     "lines":{
@@ -829,6 +839,7 @@ const DEFAULT_UNITS = [
   {
     "id":"kalki", "name":"カルキ", "cls":"ルーラー", "cost":5, "hp":900,
     "traits":["男性","秩序","中庸","天","神性","人型"],
+    "bossHp":95,
     "fit":{"face":{"x":50,"y":11,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":14,"z":105},"cut":{"x":0,"y":2,"z":100},"tile":{"x":50,"y":50,"z":100}},
     "link":"https://seesaawiki.jp/kagemiya/d/%A5%AB%A5%EB%A5%AD%28%C7%E9%29",
     "lines":{
@@ -930,6 +941,7 @@ const DEFAULT_UNITS = [
   {
     "id":"vercingetorix", "name":"ウェルキンゲトリクス", "cls":"セイバー", "cost":4, "hp":850,
     "traits":["男性","中立","中庸","人","人型","王","フランス"],
+    "bossHp":250,
     "fit":{"face":{"x":50,"y":0,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":0,"z":105},"cut":{"x":0,"y":10,"z":100},"tile":{"x":50,"y":39,"z":132}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%a6%a5%a7%a5%eb%a5%ad%a5%f3%a5%b2%a5%c8%a5%ea%a5%af%a5%b9",
     "lines":{
@@ -1027,6 +1039,7 @@ const DEFAULT_UNITS = [
   {
     "id":"ceryneia", "name":"ケリュネイアの鹿", "cls":"アーチャー", "cost":4, "hp":670,
     "traits":["女性","ギリシャ","混沌","善","地","人型","獣","ヒト科以外"],
+    "bossHp":80,
     "fit":{"face":{"x":50,"y":18,"z":129},"card":{"x":50,"y":21,"z":128},"np":{"x":50,"y":14,"z":105},"cut":{"x":0,"y":4,"z":100},"tile":{"x":50,"y":42,"z":152}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%b1%a5%ea%a5%e5%a5%cd%a5%a4%a5%a2%a4%ce%bc%af",
     "lines":{
@@ -1161,6 +1174,7 @@ const DEFAULT_UNITS = [
   {
     "id":"croesusalter", "name":"クロイソス【オルタ】", "cls":"セイバー", "cost":5, "hp":900,
     "traits":["男性","混沌","善","人","人型","王"],
+    "bossHp":60,
     "fit":{"face":{"x":50,"y":36,"z":115},"card":{"x":50,"y":46,"z":122},"np":{"x":50,"y":14,"z":105},"cut":{"x":0,"y":4,"z":100},"tile":{"x":50,"y":42,"z":153}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%af%a5%ed%a5%a4%a5%bd%a5%b9%a1%ca%a5%aa%a5%eb%a5%bf%a1%cb",
     "lines":{
@@ -1196,6 +1210,7 @@ const DEFAULT_UNITS = [
   {
     "id":"logistilla", "name":"ロジェスティラ", "cls":"キャスター", "cost":4, "hp":670,
     "traits":["女性","秩序","善","フランス","地","人型"],
+    "bossHp":260,
     "fit":{"face":{"x":50,"y":12,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":8,"z":87},"cut":{"x":0,"y":6,"z":100},"tile":{"x":50,"y":41,"z":132}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%ed%a5%b8%a5%a7%a5%b9%a5%c6%a5%a3%a5%e9",
     "lines":{
@@ -1300,6 +1315,7 @@ const DEFAULT_UNITS = [
   {
     "id":"brunhild", "name":"ブリュンヒルト", "cls":"ランサー", "cost":4, "hp":790,
     "traits":["女性","中立","中庸","地","人型","ドイツ"],
+    "bossHp":155,
     "fit":{"face":{"x":50,"y":17,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":16,"z":105},"cut":{"x":0,"y":-3,"z":89},"tile":{"x":50,"y":45,"z":109}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%d6%a5%ea%a5%e5%a5%f3%a5%d2%a5%eb%a5%c8%28%c1%e4%29",
     "lines":{
@@ -1371,6 +1387,7 @@ const DEFAULT_UNITS = [
   {
     "id":"gwydion", "name":"グウィディオン", "cls":"キャスター", "cost":4, "hp":780,
     "traits":["男性","混沌","悪","天","イギリス","人型"],
+    "bossHp":75,
     "fit":{"face":{"x":50,"y":0,"z":100},"card":{"x":50,"y":8,"z":100},"np":{"x":50,"y":4,"z":105},"cut":{"x":-1,"y":0,"z":90},"tile":{"x":50,"y":43,"z":119}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%b0%a5%a6%a5%a3%a5%c7%a5%a3%a5%aa%a5%f3",
     "lines":{
@@ -1412,6 +1429,7 @@ const DEFAULT_UNITS = [
   {
     "id":"arianrhod", "name":"アリアンロッド", "cls":"ライダー", "cost":4, "hp":850,
     "traits":["女性","混沌","中庸","天","神性","人型","イギリス"],
+    "bossHp":130,
     "fit":{"face":{"x":50,"y":21,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":14,"z":105},"cut":{"x":0,"y":0,"z":100},"tile":{"x":50,"y":44,"z":118}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%a2%a5%ea%a5%a2%a5%f3%a5%ed%a5%c3%a5%c9",
     "lines":{
@@ -1447,6 +1465,7 @@ const DEFAULT_UNITS = [
   {
     "id":"tomiko", "name":"日野富子", "cls":"ゲートキーパー", "cost":4, "hp":800,
     "traits":["女性","混沌","悪","人","人型","日本"],
+    "bossHp":180,
     "fit":{"face":{"x":50,"y":17,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":26,"z":105},"cut":{"x":0,"y":11,"z":100},"tile":{"x":50,"y":41,"z":110}},
     "link":"https://seesaawiki.jp/kagemiya/d/%c6%fc%cc%ee%c9%d9%bb%d2",
     "lines":{
@@ -1478,6 +1497,7 @@ const DEFAULT_UNITS = [
   {
     "id":"himetsuru", "name":"姫鶴一文字", "cls":"セイバー", "cost":4, "hp":600,
     "traits":["女性","中立","善","人型","日本","ヒト科以外","地"],
+    "bossHp":165,
     "fit":{"face":{"x":50,"y":16,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":14,"z":105},"cut":{"x":0,"y":7,"z":100},"tile":{"x":50,"y":44,"z":116}},
     "link":"https://seesaawiki.jp/kagemiya/d/%c9%b1%c4%e1%b0%ec%ca%b8%bb%fa",
     "lines":{
@@ -1540,6 +1560,7 @@ const DEFAULT_UNITS = [
   {
     "id":"liza", "name":"謝肉祭の魔女リザ", "cls":"キャスター", "cost":4, "hp":620,
     "traits":["女性","混沌","中庸","地","人型","魔性","妖精"],
+    "bossHp":155,
     "link":"https://seesaawiki.jp/kagemiya/d/%BC%D5%C6%F9%BA%D7%A4%CE%CB%E2%BD%F7%A5%EA%A5%B6",
     "lines":{
       "start":["不快な視線...そんなに死にたいのかしら？"],
@@ -1609,6 +1630,7 @@ const DEFAULT_UNITS = [
   },
   {
     "id":"victy", "name":"ヴィクティ・トランスロード", "cls":"ピーステラー", "cost":5, "hp":850,
+    "bossHp":300,
     "fit":{"face":{"x":50,"y":18,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":14,"z":105},"cut":{"x":0,"y":0,"z":100},"tile":{"x":50,"y":47,"z":121}},
     "lines":{
       "start":[],
@@ -1639,6 +1661,7 @@ const DEFAULT_UNITS = [
   {
     "id":"maximinus", "name":"マクシミヌス・トラクス", "cls":"バーサーカー", "cost":4, "hp":750,
     "traits":["男性","混沌","悪","人","人型","王"],
+    "bossHp":160,
     "fit":{"face":{"x":50,"y":5,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":0,"z":105},"cut":{"x":0,"y":11,"z":100},"tile":{"x":50,"y":42,"z":119}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%de%a5%af%a5%b7%a5%df%a5%cc%a5%b9%a1%a6%a5%c8%a5%e9%a5%af%a5%b9",
     "lines":{
@@ -1670,6 +1693,7 @@ const DEFAULT_UNITS = [
   {
     "id":"chiriduka", "name":"塵塚怪王", "cls":"ライダー", "cost":4, "hp":840,
     "traits":["女性","混沌","中庸","地","人型","魔性","神性","王","ヒト科以外"],
+    "bossHp":175,
     "fit":{"face":{"x":50,"y":11,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":14,"z":105},"cut":{"x":0,"y":0,"z":100},"tile":{"x":50,"y":44,"z":112}},
     "link":"https://seesaawiki.jp/kagemiya/d/%bf%d0%c4%cd%b2%f8%b2%a6",
     "lines":{
@@ -1701,6 +1725,7 @@ const DEFAULT_UNITS = [
   {
     "id":"sulla", "name":"スッラ", "cls":"ライダー", "cost":5, "hp":800,
     "traits":["男性","女性","中立","中庸","星","人型","ローマ"],
+    "bossHp":120,
     "fit":{"face":{"x":50,"y":9,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":16,"z":105},"cut":{"x":0,"y":8,"z":100},"tile":{"x":54,"y":45,"z":109}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%b9%a5%c3%a5%e9",
     "lines":{
@@ -1732,6 +1757,7 @@ const DEFAULT_UNITS = [
   {
     "id":"themistocles", "name":"テミストクレス", "cls":"ライダー", "cost":5, "hp":820,
     "traits":["男性","秩序","悪","人","人型","ギリシャ"],
+    "bossHp":105,
     "fit":{"face":{"x":50,"y":13,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":14,"z":105},"cut":{"x":0,"y":7,"z":100},"tile":{"x":50,"y":45,"z":118}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%c6%a5%df%a5%b9%a5%c8%a5%af%a5%ec%a5%b9",
     "lines":{
@@ -1763,6 +1789,7 @@ const DEFAULT_UNITS = [
   {
     "id":"ethelfleda", "name":"エセルフレード", "cls":"セイバー", "cost":4, "hp":770,
     "traits":["女性","秩序","善","人","人型","竜","イギリス"],
+    "bossHp":175,
     "fit":{"face":{"x":50,"y":14,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":14,"z":79},"cut":{"x":0,"y":6,"z":100},"tile":{"x":50,"y":47,"z":117}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%a8%a5%bb%a5%eb%a5%d5%a5%ec%a1%bc%a5%c9",
     "lines":{
@@ -1831,6 +1858,7 @@ const DEFAULT_UNITS = [
   {
     "id":"chimaira", "name":"リュキアン・キマイラ", "cls":"バーサーカー", "cost":4, "hp":740,
     "traits":["女性","混沌","悪","地","人型","獣","魔性","神性","機械","超巨大","ヒト科以外"],
+    "bossHp":145,
     "fit":{"face":{"x":50,"y":19,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":11,"z":78},"cut":{"x":0,"y":0,"z":88},"tile":{"x":50,"y":45,"z":106}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%ea%a5%e5%a5%ad%a5%a2%a5%f3%a1%a6%a5%ad%a5%de%a5%a4%a5%e9",
     "lines":{
@@ -1862,6 +1890,7 @@ const DEFAULT_UNITS = [
   {
     "id":"chief", "name":"隠されし首領", "cls":"ルーラー", "cost":5, "hp":780,
     "traits":["女性","秩序","中庸","人型","神性","超巨大","高位存在","人類の脅威","地"],
+    "bossHp":130,
     "fit":{"face":{"x":50,"y":21,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":23,"z":81},"cut":{"x":0,"y":12,"z":100},"tile":{"x":50,"y":48,"z":116}},
     "link":"https://seesaawiki.jp/kagemiya/d/%22%B1%A3%A4%B5%A4%EC%A4%B7%BC%F3%CE%CE%22",
     "lines":{
@@ -1896,6 +1925,7 @@ const DEFAULT_UNITS = [
   {
     "id":"brunhild2", "name":"ブリュンヒルト", "cls":"アサシン", "cost":4, "hp":800,
     "traits":["女性","混沌","中庸","地","ドイツ","アイスランド","人型","竜"],
+    "bossHp":170,
     "fit":{"face":{"x":50,"y":18,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":14,"z":105},"cut":{"x":0,"y":0,"z":100},"tile":{"x":50,"y":50,"z":107}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%d6%a5%ea%a5%e5%a5%f3%a5%d2%a5%eb%a5%c8",
     "lines":{
@@ -2037,6 +2067,7 @@ const DEFAULT_UNITS = [
   {
     "id":"ling_zhen", "name":"凌振", "cls":"アーチャー", "cost":5, "hp":850,
     "traits":["男性","中国","ドイツ","混沌","悪","人","人型","機械","水滸伝"],
+    "bossHp":95,
     "fit":{"face":{"x":50,"y":18,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":29,"z":105},"cut":{"x":0,"y":0,"z":100},"tile":{"x":50,"y":49,"z":123}},
     "link":"https://seesaawiki.jp/kagemiya/d/%C5%A5%A5%DA%A5%F3%A5%B5%A5%D0%A5%B7%A1%BC%A5%C8%A1%F9%A3%B5#content_1_91",
     "lines":{
@@ -2068,6 +2099,7 @@ const DEFAULT_UNITS = [
   {
     "id":"ollerus", "name":"オレルス", "cls":"アーチャー", "cost":4, "hp":700,
     "traits":["女性","北欧","秩序","善","天","人型","神性"],
+    "bossHp":125,
     "fit":{"face":{"x":50,"y":16,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":14,"z":105},"cut":{"x":0,"y":0,"z":100},"tile":{"x":50,"y":50,"z":100}},
     "lines":{
       "start":["いいだろう。決闘として受けて立つ","狩りだな？　追い立ててやろう"],
@@ -2098,6 +2130,7 @@ const DEFAULT_UNITS = [
   {
     "id":"kay", "name":"カイ", "cls":"キャスター", "cost":4, "hp":800,
     "traits":["女性","混沌","善","地","人型","アルトリア顔","イギリス","円卓の騎士"],
+    "bossHp":175,
     "fit":{"face":{"x":50,"y":31,"z":100},"card":{"x":50,"y":6,"z":100},"np":{"x":50,"y":14,"z":105},"cut":{"x":0,"y":0,"z":100},"tile":{"x":50,"y":54,"z":105}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%ab%a5%a4",
     "lines":{
@@ -2129,6 +2162,7 @@ const DEFAULT_UNITS = [
   {
     "id":"skuld", "name":"女王スクルド", "cls":"キャスター", "cost":5, "hp":880,
     "traits":["女性","デンマーク","北欧","中立","悪","天","人型","妖精","王"],
+    "bossHp":80,
     "link":"https://seesaawiki.jp/kagemiya/d/%bd%f7%b2%a6%a5%b9%a5%af%a5%eb%a5%c9",
     "lines":{
       "start":[],
@@ -2159,6 +2193,7 @@ const DEFAULT_UNITS = [
   {
     "id":"xiang-yu_other", "name":"項羽【ジアザー】", "cls":"ランサー", "cost":5, "hp":800,
     "traits":["男性","中国","混沌","悪","人","人型"],
+    "bossHp":80,
     "fit":{"face":{"x":50,"y":18,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":29,"z":89},"cut":{"x":0,"y":0,"z":100},"tile":{"x":50,"y":50,"z":100}},
     "link":"https://wikiwiki.jp/fate-trpg/%E9%A0%85%E7%BE%BD%E3%80%94%E3%82%B8%E3%82%A2%E3%82%B6%E3%83%BC%E3%80%95",
     "lines":{
@@ -2222,6 +2257,7 @@ const DEFAULT_UNITS = [
   {
     "id":"carl12", "name":"カール12世", "cls":"ライダー", "cost":5, "hp":800,
     "traits":["人","女性","秩序","中庸","王","騎乗","人型"],
+    "bossHp":125,
     "fit":{"face":{"x":50,"y":18,"z":100},"card":{"x":50,"y":12,"z":100},"np":{"x":50,"y":14,"z":105},"cut":{"x":-2,"y":-4,"z":89},"tile":{"x":50,"y":50,"z":100}},
     "link":"https://seesaawiki.jp/kagemiya/d/%A5%AB%A1%BC%A5%EB12%C0%A4%28%CE%AE%C0%B1%B2%A6%29",
     "memo":"高速突撃と軍勢の進撃を軸にした攻撃型ライダー。強み：高い通常攻撃力、自己強化、全体宝具による敵軍弱体化。弱くしたところ：流星加速の反動を再現してHPを基準中間、宝具威力を追加効果分だけ低下。進撃の勢いを重視し、停止や長期戦に強い防御性能は持たせていない。",

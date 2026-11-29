@@ -270,3 +270,7 @@ label.mini.hasref{display:inline-grid;grid-template-columns:auto auto;justify-co
 .issues li[data-ftab-go]:hover{background:rgba(127,166,255,.08)}
 .facerow.flash{outline:2px solid var(--gold);outline-offset:2px;transition:outline-color .3s}
 .wipbadge.enemybadge{background:#8a2f3a}
+/* ボス補正の入力欄（基本情報・バランス検証のボス化） */
+.bossadj{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.bossadj .lab{width:100%;font-size:12px;color:var(--sub)}
+.bossadj small{width:100%}

@@ -18,17 +18,21 @@ const SIM_STEP_LIMIT = 30000; // 念のための無限ループ止め
 // mpicks=[マスターID|null, ...]（マスターのあるルールだけ）、level=CPUの強さ（省略時 SIM_LEVEL）
 // detail=true なら、解析用にキャラごとの記録（SIM_UCOLS の順の配列）とチェイン回数も返す（units[陣営][並び順]、chains[陣営]=[R,B,G,ブレイブ]）
 const SIM_UCOLS=['id','dealt','taken','maxHit','kills','attacks','crits','ults','skills','blocked','ascT','koT','hp'];
-function simGame(picks,rule,handicap,mpicks,level,detail){
+// level は陣営ごとの配列 [陣営0, 陣営1] でもよい（先読みなし）。boost＝陣営ごとの常時補正 [b0,b1]（ボス戦。engine.js の G.boost）
+function simGame(picks,rule,handicap,mpicks,level,detail,boost){
   newGame({rule, handicap});
-  const look=level===SIM_LEVEL_LOOK;
+  const lvs=Array.isArray(level)?level:null, look=level===SIM_LEVEL_LOOK;
   if(typeof CPU_LOOKAHEAD!=='undefined') CPU_LOOKAHEAD=look; // 'hard+' だけ先読みあり。それ以外は先読みなし
-  applyMode({mode:'cpu', level:look?'hard':(level||SIM_LEVEL), cpu:[true,true], names:['A','B']});
+  applyMode({mode:'cpu', level:lvs?lvs[0]:look?'hard':(level||SIM_LEVEL), cpu:[true,true], names:['A','B']});
+  if(lvs) G.levels=lvs.slice();
+  if(boost) G.boost=boost.map(b=>b?{...b}:null);
   G.picks=picks.map(p=>p.slice()); if(mpicks) G.mpicks=mpicks.slice(); G.phase='init';
   startGame();
   const first=G.cur; let steps=0;
   const ascT={}, koT={}, mark=()=>G.players.forEach(P=>P.party.forEach(u=>{ if(u.asc&&ascT[u.uid]==null) ascT[u.uid]=G.turn; if(u.out&&koT[u.uid]==null) koT[u.uid]=G.turn; })); // 再臨・戦闘不能になったターン（開始時から再臨済みは1）
   if(detail) mark();
   while(G.phase!=='over' && G.turn<=SIM_TURN_LIMIT && steps++<SIM_STEP_LIMIT){
+    if(lvs) G.level=lvs[actor()];
     const s=cpuDecide(); if(!s) break;
     ACTIONS[s[0]](s[1]||{});
     FXQ.length=0; FXHIDE.clear(); // 演出は使わないので溜めない
@@ -123,6 +127,35 @@ function simMatchup(rule,A,B,n,handicap,level,detail){
     if(g.first===me){ r.firstGames++; if(w===0) r.firstWin++; }
     r.turns+=g.turns; r.dealtA+=g.dealt[me]; r.dealtB+=g.dealt[1-me];
     r.aOut+=(sw?g.out1:g.out0).filter(Boolean).length;
+  }
+  return r;
+}
+
+// ---------- ボス戦（ボスレイド・聖杯戦争のボス。エディタの「ボス化テスト」・tools/boss-check.js 用） ----------
+// boss＝ボスのID / cfg＝{hp, atk, np, acts, level}（ステージの設定。level＝ボス側の CPU の強さ）/ pool＝自軍に使うID / bossHp＝ボス補正（%）を試す値（省略時はデータの値）
+// 自軍は boss を含まない3騎の編成のうち、合計コストがいちばん高いもの（ふつうは上限ちょうど）からランダム。自軍の CPU は SIM_LEVEL。結果は自軍（陣営0）視点
+// ボス側の CPU の強さ。expert（ルナティック）は先読みで1試合が数十倍遅いので、つよい（先読みなし）で代わりに測る
+const simBossLevel = lv=>!lv||lv==='expert'?SIM_LEVEL:lv;
+function simBossPlan(boss,pool){
+  const all=simCombos(pool.filter(id=>id!==boss)).filter(c=>c.ids.length===RULESETS.team.partyMax), top=Math.max(0,...all.map(c=>c.cost));
+  return all.filter(c=>c.cost===top);
+}
+function simBoss(boss,cfg,n,pool,bossHp){
+  const r={t:boss,n,win:0,lose:0,draw:0,turns:0,errors:0,dealt:0,taken:0,bossLeft:0,ally:{},none:false};
+  const plan=simBossPlan(boss,pool), d=D(boss);
+  if(!plan.length||!d){ r.none=true; return r; }
+  const c=bossHp==null?d:{...d,bossHp}, foe=bossFoe(c,cfg,RULESETS.team.partyMax), lv=simBossLevel(cfg.level);
+  r.adj=bossAdjText(c); r.atk=foe.atk; r.np=foe.np; // 攻撃・NP（難易度の値＋キャラの補正）
+  r.bossHp=bossHp==null?(d.bossHp==null?100:d.bossHp):bossHp; r.hp=d.hp+foe.hp;
+  for(let i=0;i<n;i++){
+    const me=simPick(plan);
+    let g;
+    try{ g=simGame([simByHp(me.ids),[boss]],'team',false,null,[SIM_LEVEL,lv],false,[null,foe]); }catch(e){ simErr(r,e); continue; }
+    const w=g.winner===0?1:g.winner===1?0:.5;
+    if(g.winner===0) r.win++; else if(g.winner===1) r.lose++; else r.draw++;
+    r.turns+=g.turns; r.dealt+=g.dealt[0]; r.taken+=g.dealt[1];
+    if(g.winner!==0) r.bossLeft+=Math.max(0,G.players[1].party[0].hp)/Math.max(1,maxHp(G.players[1].party[0]));
+    me.ids.forEach(id=>{ const x=r.ally[id]||(r.ally[id]={g:0,w:0}); x.g++; x.w+=w; });
   }
   return r;
 }

@@ -39,6 +39,7 @@ function conv(el){
   switch(el.dataset.t){
     case 'num': return v===''?0:Number(v);
     case 'optnum': return v===''||!(Number(v)>0)?undefined:Number(v);
+    case 'bossadj': { const k=el.dataset.p; return BOSS_ADJ[k]?normBossAdj(k,v)??undefined:undefined; } // ボス補正：既定値・空なら項目を消す
     case 'optnum0': return v===''||!(Number(v)>=0)?undefined:Number(v); // 0 も残す（効果のターン数：0＝ターン無制限）
     case 'optstr': return v===''?undefined:v;
     case 'roll': return effRollVal(v); // 出目で分岐（"1-2" → [1,2]、空なら消す）
@@ -546,6 +547,8 @@ function renderMasterSide(el){
 // ---------- 編集フォーム ----------
 const opt=(v,label,c)=>`<option value="${esc(v)}" ${String(v)===String(c??'')?'selected':''}>${esc(label)}</option>`;
 // ref：基準値（unitRefText の種類）を入力欄の下に小さく出す
+// ボス補正の入力欄（基本情報とバランス検証の「ボス化」で共用。data-p で今のキャラに入る。空・既定値なら項目を消す）
+const bossAdjInputs = u=>Object.entries(BOSS_ADJ).map(([k,c])=>`<label class="mini"><span>${esc(c.name)}${c.unit?`（${c.unit}）`:''}</span><input type="number" min="${c.min}" max="${c.max}" step="${c.step}" data-p="${k}" data-t="bossadj" value="${u[k]??''}" placeholder="${c.def}"></label>`).join('');
 const numIn=(p,v,label,ref)=>`<label class="mini${ref?' hasref':''}"><span>${label}</span><input type="number" data-p="${p}" data-t="num" value="${v}">${ref?`<small class="uref" data-uref="${ref}" data-rp="${p}"></small>`:''}</label>`;
 const memoIn=d=>`<label class="wide">メモ（ゲーム中では使いません）<textarea data-p="memo" data-t="optstr" rows="${Math.max(2,String(d.memo||'').split(String.fromCharCode(10)).length)}" placeholder="調整の意図や、あとで直したいところなど">${esc(d.memo||'')}</textarea></label>`;
 const optNum=(p,v,label)=>`<label class="mini"><span>${label}</span><input type="number" min="0" data-p="${p}" data-t="optnum" value="${v??''}" placeholder="-"></label>`;
@@ -571,6 +574,8 @@ function renderForm(){
       <label>HP<input type="number" min="1" step="5" data-p="hp" data-t="num" value="${u.hp}"><small class="uref" data-uref="hp"></small></label>
       <label>エネミー専用<select data-p="enemy" data-t="optstr" data-act="structural">${opt('','なし（通常のキャラ）',u.enemy||'')}${Object.entries(ENEMY_KINDS).map(([k,v])=>opt(k,v,u.enemy||'')).join('')}</select>
         <small>雑魚・ボスは通常の編成・図鑑に出ず、シナリオの相手などでだけ使います。ボスはボスレイド・聖杯戦争のボスにも登場します（コスト上限なし）</small></label>
+      <div class="wide bossadj"><span class="lab">ボス補正（ボスレイド・聖杯戦争のボスになったときだけ）</span>${bossAdjInputs(u)}
+        <small>空なら既定（HP100%・ほかは0）。HPは難易度で増えるぶんへの割合、攻撃・${TERMS.gauge}は難易度の値に足します。「バランス検証」→ルール「ボス化」で勝率を測れます（自動調整はHPだけ）</small></div>
       <label class="wide">属性（複数可）<input data-p="traits" data-t="tags" value="${esc((u.traits||[]).join('、'))}" placeholder="例：竜、騎乗、王、人型">
         <small>下のボタンで付け外しできます。一覧に無い属性は読点・カンマ・空白で区切って入力。特攻・特防の判定に使います</small></label>
       <div class="wide trpick" data-trpick>${traitPickHTML(u)}</div>

@@ -181,8 +181,28 @@ function normalizeUnit(u){
   return { id:String(u.id||''), name:String(u.name||''), cls:normClass(u.cls), traits:normTraits(u.traits), cost:num(u.cost), hp:num(u.hp,100),
     ...(u.wip?{wip:true}:{}), // 制作中：js 書き出し（units.js）に含めない
     ...(ENEMY_KINDS[u.enemy]?{enemy:u.enemy}:{}), // エネミー専用（mob＝雑魚 / boss＝ボス）：通常の編成には出ない
+    ...bossAdjOf(u), // ボス補正（BOSS_ADJ）：ボスレイド・聖杯戦争のボスになったときだけの補正。既定値なら書かない
     ...(typeof u.memo==='string'&&u.memo.trim()?{memo:u.memo}:{}), // メモ：エディタ用の覚え書き（ゲーム中では使わない）
     fit:normFit(u.fit), ...(normLink(u.link)?{link:normLink(u.link)}:{}), lines, ...(condLines.length?{condLines}:{}), faces, skills, ult:Object.assign({name:String(ult.name||''), c:String(ult.c||'R'), eff:(ult.eff||[]).map(normEff)}, String(ult.ruby||'').trim()?{ruby:String(ult.ruby).trim()}:{}, Number.isInteger(ult.br)&&ult.br>=0?{br:ult.br}:{}, PICKS[ult.pick]&&ult.pick?{pick:ult.pick}:{}) };
+}
+// ボス補正：キャラごとに、ボスレイド・聖杯戦争のボスになったときの強さを変える（engine.js の bossFoe）。整数・min〜max に収める。既定値（def）や不正な値は項目なし
+//   bossHp＝HPの増えるぶんの割合（%。自動調整はこれだけ動かす）/ bossAtk＝攻撃ダメージ±（難易度の値に足す）/ bossNp＝獲得NP±%（同じく足す）/ bossNpStart＝開始時NP+%
+const BOSS_ADJ = {
+  bossHp:     {name:'HPの増えるぶん', unit:'%', min:0,    max:300, def:100, step:5},
+  bossAtk:    {name:'攻撃ダメージ±',  unit:'',  min:-100, max:100, def:0,   step:5},
+  bossNp:     {name:`獲得${TERMS.gauge}±`, unit:'%', min:-50, max:100, def:0, step:5},
+  bossNpStart:{name:`開始時${TERMS.gauge}+`, unit:'%', min:0, max:100, def:0, step:10},
+};
+const BOSS_HP_MAX = BOSS_ADJ.bossHp.max;
+function normBossAdj(k,v){ const c=BOSS_ADJ[k], n=Math.round(Number(v)); return v==null||v===''||!Number.isFinite(n)||n===c.def?null:Math.min(c.max,Math.max(c.min,n)); }
+const normBossHp = v=>normBossAdj('bossHp',v);
+const bossAdjOf = u=>Object.fromEntries(Object.keys(BOSS_ADJ).map(k=>[k,normBossAdj(k,u[k])]).filter(([,v])=>v!=null));
+// 補正の文（図鑑・検証画面用）：「HP75%・攻撃ダメージ-10」。なければ ''
+const bossAdjText = u=>Object.entries(bossAdjOf(u)).map(([k,v])=>`${BOSS_ADJ[k].name.replace(/[±+]$/,'')}${k==='bossHp'?'':v>0?'+':''}${v}${BOSS_ADJ[k].unit}`).join('・');
+// ボスの候補（ボスレイド・聖杯戦争。engine.js の bossStage と同じ決め方）：コスト RAID.minCost 以上（いなければいちばん高いコスト）とエネミー専用のボス
+function bossCands(list){
+  const all=list.filter(d=>d&&d.id&&!d.enemy&&!d.spells), top=Math.max(0,...all.map(d=>d.cost));
+  return [...all.filter(d=>d.cost>=Math.min(RAID.minCost,top)),...list.filter(d=>d&&d.id&&d.enemy==='boss')];
 }
 // 条件つきセリフ：{key:LINE_KEYS のキー, who:LINE_WHO のキー, cond:Cond, lines:string[]}。上にあるものから順に見て、最初に条件を満たしたものを使う。不正なら null
 // keys：場面の一覧（マスターは MASTER_LINE_KEYS）
@@ -223,6 +243,7 @@ function validateUnits(units){
     for(const [k,n] of Object.entries(LINE_MIN)) if(u.lines[k].length && u.lines[k].length<n) add('line',`${LINE_KEYS[k]}のセリフは${n}種類以上にしてください（今は${u.lines[k].length}種類）`);
     if(!(u.hp>0)) add('error','HPは1以上にしてください');
     if(!(u.cost>=0)) add('error','コストは0以上にしてください');
+    for(const [k,c] of Object.entries(BOSS_ADJ)) if(u[k]!=null&&!(u[k]>=c.min&&u[k]<=c.max)) add('warn',`ボス補正の${c.name}は${c.min}〜${c.max}${c.unit}にしてください（読み込み時に範囲内へ直されます）`);
     if(u.cost>RULES.costCap&&!u.enemy) add('error',`コストが上限${RULES.costCap}を超えているため編成できません`); // エネミー専用は編成しないので上限なし
 
     const ascN=u.faces.filter(f=>f.pre.c==='ASC').length;
@@ -569,6 +590,7 @@ function unitsToJS(units){
     `    "id":${j(u.id)}, "name":${j(u.name)}, "cls":${j(u.cls)}, "cost":${u.cost}, "hp":${u.hp},`,
     ...(u.traits&&u.traits.length?[`    "traits":${j(u.traits)},`]:[]),
     ...(u.enemy?[`    "enemy":${j(u.enemy)},`]:[]),
+    ...(Object.keys(bossAdjOf(u)).length?[`    ${Object.entries(bossAdjOf(u)).map(([k,v])=>`${j(k)}:${v}`).join(', ')},`]:[]),
     ...(['face','card','np','cut','tile'].every(k=>fitIsDef(u.fit,k))?[]:[`    "fit":${j(u.fit)},`]),
     ...(u.link?[`    "link":${j(u.link)},`]:[]),
     ...(u.memo?[`    "memo":${j(u.memo)},`]:[]),

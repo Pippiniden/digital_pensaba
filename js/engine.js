@@ -1005,7 +1005,8 @@ const boostOf = u=>!!u&&!u.master&&u.pid!=null&&G.boost?G.boost[u.pid]||null:nul
 const boostAtk = u=>{ const b=boostOf(u); return b?(b.atk||0)+(b.raged&&b.rage?b.rage.atk||0:0):0; };
 function boostText(b){
   if(!b) return '';
-  const p=[b.hp?`最大HP+${b.hp}`:'', b.atk||b.raged?`攻撃ダメージ+${(b.atk||0)+(b.raged&&b.rage?b.rage.atk||0:0)}`:'', b.np?`獲得${TERMS.gauge}+${b.np}%`:'', b.acts?`最大行動回数+${b.acts}`:'',
+  const sg=v=>v<0?`${v}`:`+${v}`, atk=(b.atk||0)+(b.raged&&b.rage?b.rage.atk||0:0);
+  const p=[b.hp?`最大HP+${b.hp}`:'', atk?`攻撃ダメージ${sg(atk)}`:'', b.np?`獲得${TERMS.gauge}${sg(b.np)}%`:'', b.acts?`最大行動回数+${b.acts}`:'',
     b.npStart?`開始時${TERMS.gauge}+${b.npStart}%`:'', b.stars?`開始時${TERMS.star}+${b.stars}`:'', b.boss?'即死無効':'', b.raged?'怒り':''].filter(Boolean);
   return p.join('・');
 }
@@ -1156,12 +1157,21 @@ function bossStage(A,df){
   const eb=ALL_UNITS.filter(d=>d.enemy==='boss'&&!mine.has(d.id)); // エネミー専用のボスはコストに関係なく候補
   const top=Math.max(0,...all.map(d=>d.cost)), big=[...all.filter(d=>d.cost>=Math.min(RAID.minCost,top)),...eb];
   const pool=big.filter(d=>!seen.has(d.id)), c=(pool.length?pool:big.length?big:UNITS)[Math.floor(Math.random()*(pool.length||big.length||UNITS.length))];
-  const i=A.stage, raid=arcadeKind(A)==='raid', cfg=raid?{hp:df.hp[i],atk:df.atk[i],np:df.np,acts:df.acts}:df.boss, n=Math.max(1,A.picks.length);
-  const mult=Math.max(1,1+(cfg.hp-1)*Math.min(3,n)/3); // 3騎なら hp 倍、1騎なら増えるぶんが1/3
-  A.foe={label:'ボス', boss:true, asc:true, hp:Math.round(c.hp*(mult-1)/10)*10, atk:cfg.atk||0, np:cfg.np||0, acts:cfg.acts||0, rage:{...RAID.rage}, raged:false};
+  A.foe=bossFoe(c,bossCfg(A,df,A.stage),A.picks.length);
   G.picks[1]=[c.id]; G.mpicks[1]=null; G.boost[1]={...A.foe};
   A.leads.push(c.id); A.seen=[...(A.seen||[]),c.id];
   G.setupMsg=''; G.phase='stage';
+}
+// ボスの強さの設定（ステージ i）：ボスレイドは難易度のステージごとの値、聖杯戦争は df.boss
+function bossCfg(A,df,i){ return arcadeKind(A)==='raid'?{hp:df.hp[i],atk:df.atk[i],np:df.np,acts:df.acts}:df.boss; }
+// ボスの補正（G.boost に入れる形）。c＝ボスのキャラ定義 / cfg＝{hp:HP倍率, atk, np, acts} / n＝自軍の人数
+// HP倍率は3騎のときの値で、自軍が少ないと増えるぶんを人数に合わせて減らす（1騎なら1/3）。
+// さらにキャラごとのボス補正（BOSS_ADJ。common.js）：bossHp（%、既定100）を増えるぶんに掛け、bossAtk / bossNp を難易度の値に足し、bossNpStart を開始時NPにする
+// （元から強いキャラは低くする。エディタのバランス検証「ボス化」で測る）
+function bossFoe(c,cfg,n=3){
+  const k=(c.bossHp==null?100:c.bossHp)/100, mult=Math.max(1,1+(cfg.hp-1)*Math.min(3,Math.max(1,n))/3*k);
+  return {label:'ボス', boss:true, asc:true, hp:Math.round(c.hp*(mult-1)/10)*10, atk:(cfg.atk||0)+(c.bossAtk||0), np:Math.max(-90,(cfg.np||0)+(c.bossNp||0)), npStart:c.bossNpStart||0,
+    acts:cfg.acts||0, rage:{...RAID.rage}, raged:false};
 }
 // 聖杯戦争：自軍の補正＝選んだ強化（A.perks）の合計。ほかのモードは null
 function arcadeBoost(A){
