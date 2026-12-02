@@ -2286,5 +2286,65 @@ const DEFAULT_UNITS = [
       {"name":"不屈の意志","eff":[{"k":"guts","t":"self","v":150,"times":1},{"k":"mentalImmune","t":"self","v":0,"turns":3}],"rank":"B"}
     ],
     "ult":{"name":"轢き潰す流星群","c":"R","eff":[{"k":"dmg","t":"enemy_all","v":300},{"k":"selfDmg","t":"ally_all","v":50}],"ruby":"メテオールレーンネッツ・パラード"}
+  },
+  {
+    "id":"hipponoos", "name":"ヒッポノオス", "cls":"ライダー", "cost":3, "hp":550,
+    "traits":["混沌","善","天","男性","人型","神性","ギリシャ","騎乗","ギリシャ神話系男性"],
+    "link":"https://seesaawiki.jp/kagemiya/d/%a5%d2%a5%c3%a5%dd%a5%ce%a5%aa%a5%b9",
+    "lines":{
+      "start":[],
+      "attack":[],
+      "extra":[],
+      "damage":[],
+      "skill":[],
+      "np":[],
+      "npDamage":[],
+      "defeat":[],
+      "win":[]
+    },
+    "faces":[
+      {"acts":1,"pre":{"c":"R","dmg":90,"np":0,"star":0},"post":{"c":"R","dmg":110,"np":0,"star":0}},
+      {"acts":2,"pre":{"c":"B","dmg":50,"np":15,"star":0},"post":{"c":"B","dmg":70,"np":20,"star":0}},
+      {"acts":1,"pre":{"c":"B","dmg":40,"np":15,"star":0},"post":{"c":"B","dmg":60,"np":20,"star":0}},
+      {"acts":2,"pre":{"c":"ASC"},"post":{"c":"W","label":"直感","eff":[{"k":"evade","t":"self","v":0,"turns":1,"times":2}],"dmg":60,"np":0,"star":0}},
+      {"acts":3,"pre":{"c":"G","dmg":30,"np":0,"star":5},"post":{"c":"G","dmg":50,"np":0,"star":7}},
+      {"acts":1,"pre":{"c":"G","dmg":30,"np":0,"star":6},"post":{"c":"G","dmg":40,"np":0,"star":8}}
+    ],
+    "skills":[
+      {"name":"キマイラ殺し","eff":[{"k":"def","t":"self","v":10,"turns":3},{"k":"atk","t":"self","v":30,"turns":3}],"rank":"-"},
+      {"name":"殺獣鉛槍","eff":[{"k":"star","t":"master","v":5},{"k":"atkTrait","t":"self","v":50,"turns":3,"trait":"獣"},{"k":"poison","t":"picked","v":20,"turns":3}],"rank":"B","pick":"enemy"},
+      {"name":"騎英天駆","eff":[{"k":"cardUp","t":"self","v":30,"turns":3,"color":"G","np":5,"star":3},{"k":"onAtkStar","t":"self","v":3,"turns":3}],"rank":"A+"}
+    ],
+    "ult":{"name":"天馬疾駆","c":"G","eff":[{"k":"dmg","t":"enemy_all","v":200},{"k":"onAtkStar","t":"self","v":3,"turns":3}],"ruby":"ペーガソス"}
+  },
+  {
+    "id":"nobumasa", "name":"長坂信政", "cls":"ランサー", "cost":4, "hp":830,
+    "traits":["人","男性","人型","中立","中庸","日本","戦国時代"],
+    "memo":"一番槍を狙う先陣型ランサー。初動の攻撃力と単体宝具が強み。通常攻撃は基準内の中程度に抑え、宝具の追加効果とHPを控えめにして収支を調整。",
+    "lines":{
+      "start":["ランサー、長坂九郎信政。……ああ、血鑓九郎と呼んだ方が通りはよいか。","先陣は某が貰う。後から来い。"],
+      "attack":["遅い！","貫く！","朱に染まれ！"],
+      "extra":["この間合い、逃がすと思うか！"],
+      "damage":["ちぃッ！","これは、マズイッ！"],
+      "skill":["一番槍は武士の誉れよ。","御首級、頂戴仕る。","ふぅ……よし、行くぞ。"],
+      "np":["先陣は某が貰う！ 我が名は長坂九郎信政！ 松平三代に仕えし皆朱の槍、その穂先を恐れぬならば、かかって来い！ ――いざ！『血鑓九郎・皆朱一番槍』！"],
+      "npDamage":["ぐっ……！","まだ、槍は折れておらぬ……！"],
+      "defeat":["この身もまた、露と消え果てる……か……","某は先陣を行く。それが血鑓九郎の役目よ。……だから、お主は急がずともよい。某の屍を越え、ゆっくりと進め。……振り返るなよ。"],
+      "win":["この程度で血鑓九郎を討とうとは、少々見積もりが甘かったな。","武士の誉れは、首の数で決まるものではない。己が槍で何を守ったか。それだけは、誰にも偽れぬ。"]
+    },
+    "faces":[
+      {"acts":1,"pre":{"c":"R","dmg":80,"np":0,"star":0},"post":{"c":"R","dmg":100,"np":0,"star":0}},
+      {"acts":1,"pre":{"c":"R","dmg":70,"np":0,"star":0},"post":{"c":"R","dmg":90,"np":0,"star":0}},
+      {"acts":1,"pre":{"c":"B","dmg":40,"np":20,"star":0},"post":{"c":"B","dmg":60,"np":30,"star":0}},
+      {"acts":1,"pre":{"c":"ASC"},"post":{"c":"W","label":"大笹葉血雨模様","eff":[{"k":"aoe","t":"self","v":0}],"dmg":35,"np":0,"star":0}},
+      {"acts":1,"pre":{"c":"G","dmg":30,"np":0,"star":5},"post":{"c":"G","dmg":50,"np":0,"star":10}},
+      {"acts":1,"pre":{"c":"G","dmg":25,"np":0,"star":5},"post":{"c":"G","dmg":45,"np":0,"star":10}}
+    ],
+    "skills":[
+      {"name":"一番槍の感状","eff":[{"k":"atk","t":"self","v":40,"turns":1},{"k":"critRoll","t":"self","v":3,"turns":1},{"k":"np","t":"self","v":30}],"rank":"A+"},
+      {"name":"九十三功名の首餅","eff":[{"k":"critPow","t":"self","v":30,"turns":3},{"k":"star","t":"master","v":8}],"rank":"B"},
+      {"name":"三代奉公","eff":[{"k":"atk","t":"self","v":30,"turns":3},{"k":"def","t":"self","v":30,"turns":3},{"k":"mentalImmune","t":"self","v":0,"turns":3}],"rank":"C"}
+    ],
+    "ult":{"name":"血鑓九郎・皆朱一番槍","c":"R","eff":[{"k":"sureHit","t":"self","v":0,"turns":1},{"k":"dmg","t":"target","v":350},{"k":"atk","t":"self","v":20,"turns":3}],"ruby":"ちやりくろう・かいしゅいちばんやり"}
   }
 ];
