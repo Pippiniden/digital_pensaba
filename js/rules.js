@@ -34,6 +34,8 @@ const UI_IMG = { circleOut:'img/ui/mcircleo-a.webp', circleIn:'img/ui/mcirclei-a
 // 泥ペンサバ「チームバトルルール」（3on3・合計コスト10）準拠。クラス相性はなし
 const RULES = {
   costCap:10, partyMax:3, actionsMax:3,
+  // 降参（ACTIONS.surrender）：このターン数以上たっていたら、降参しても負けではなく引き分け（決着がつかない組み合わせ用）
+  drawTurn:100,
   // 行動回数決定フェイズ：出目1〜6 → 行動回数（全サーヴァント共通）。戦闘不能の味方1騎ごとに+1
   // null にすると、鉛筆の各面の acts（サーヴァントごとの値）を使う
   actsTable:[0,1,1,3,2,2],

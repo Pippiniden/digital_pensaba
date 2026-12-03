@@ -219,8 +219,8 @@ function promptHTML(){
       return `<p>ダメージフェイズが終わりました。</p><button class="primary big" data-a="endTurn">ターン終了</button>`;
     case 'over':
       if(!UI.endReady) return ''; // 決着の演出（VICTORY の帯）が終わってから出す
-      if(G.arcade) return `<p class="win">${G.winner!==0?'敗北…':arcadeLast()?`${arcadeName()}クリア！`:`STAGE ${G.arcade.stage+1} クリア！`}</p><div class="row"><button class="ghost" data-a="restart">タイトルに戻る</button><button data-ui="openResult">リザルト</button>${arcadeNextBtn()}</div>`;
-      return `<p class="win">${G.mode==='cpu'?(G.winner===0?'勝利！':'敗北…'):`${esc(G.players[G.winner].name)} の勝利！`}</p><div class="row"><button class="ghost" data-a="restart">タイトルに戻る</button><button data-ui="openResult">リザルト</button>${rematchBtns()}</div>`;
+      if(G.arcade) return `<p class="win">${isDraw()?'引き分け':G.winner!==0?'敗北…':arcadeLast()?`${arcadeName()}クリア！`:`STAGE ${G.arcade.stage+1} クリア！`}</p><div class="row"><button class="ghost" data-a="restart">タイトルに戻る</button><button data-ui="openResult">リザルト</button>${arcadeNextBtn()}</div>`;
+      return `<p class="win">${isDraw()?'引き分け':G.mode==='cpu'?(G.winner===0?'勝利！':'敗北…'):`${esc(G.players[G.winner].name)} の勝利！`}</p><div class="row"><button class="ghost" data-a="restart">タイトルに戻る</button><button data-ui="openResult">リザルト</button>${rematchBtns()}</div>`;
   }
   return '';
 }
@@ -473,8 +473,8 @@ function resultOpenHTML(good,cls=''){
 const resultHeadHTML = (kicker,title,sub,meta)=>`<div class="rhead"><p class="rkicker"><span>${kicker}</span></p><h2 class="rtitle">${title}</h2><p class="rsub">${sub}</p><p class="sub small rturn">${meta}</p></div>`;
 function resultHTML(){
   const w=G.winner, cpuMode=G.mode==='cpu', tab=RTABS[UI.rtab]?UI.rtab:'sum';
-  const title=cpuMode?(w===0?'VICTORY':'DEFEAT'):'WINNER';
-  const sub=cpuMode?(w===0?'勝利！':'敗北…'):`${esc(G.players[w].name)} の勝利！`;
+  const title=isDraw()?'DRAW':cpuMode?(w===0?'VICTORY':'DEFEAT'):'WINNER';
+  const sub=isDraw()?'引き分け':cpuMode?(w===0?'勝利！':'敗北…'):`${esc(G.players[w].name)} の勝利！`;
   const body={sum:resultSumHTML, unit:resultUnitsHTML, tl:resultTlHTML, log:resultLogHTML}[tab]();
   return `${resultOpenHTML(!cpuMode||w===0)}
     <div class="mbody">${resultHeadHTML('BATTLE RESULT',title,sub,`${G.scn&&G.scn.title?`${esc(G.scn.title)} ・ `:''}${G.arcade?`${arcadeName()} ${arcadeStageNo()} ・ `:''}${esc(ruleset().name)}ルール ・ 経過ターン <b>${G.turn}</b>`)}
@@ -487,7 +487,7 @@ function resultHTML(){
 const scnResultBtn = ()=>G.winner===0||G.scn.loseGo?'<button class="primary" data-ui="scnAfter">物語を進める</button>':'<button class="primary" data-a="rematch">再挑戦</button>';
 function resultSumHTML(){
   const w=G.winner; // MVP：勝った側でいちばんダメージを与えたサーヴァント
-  const mvp=G.players[w].party.reduce((b,u)=>!b||stOf(u).dealt>stOf(b).dealt?u:b,null);
+  const mvp=isDraw()?null:G.players[w].party.reduce((b,u)=>!b||stOf(u).dealt>stOf(b).dealt?u:b,null);
   const side=pid=>{ const P=G.players[pid], us=sideUnits(pid), sum=k=>us.reduce((s,u)=>s+stOf(u)[k],0), ch=(G.chains||[])[pid]||{};
     const rows=us.map(u=>{ const d=D(u.def);
       return `<div class="rrow hp ${u.out?'out':''}">${unitImg(d,'face','pimg',d.name)}<b>${esc(d.name)}${u===mvp&&stOf(u).dealt?' <em class="mvp">MVP</em>':''}</b><span>${u.out?(u.master?'瀕死':TERMS.out):`HP ${fmt(u.hp)}<small>/${maxHp(u)}</small>`}</span><i class="rhp p${pid}bg" style="--w:${u.out?0:pctOf(u.hp,maxHp(u)).toFixed(1)}%"></i></div>`; }).join('');
@@ -975,7 +975,21 @@ function modeHTML(){
   return `<div class="mode">${head}${top}</div>${panel?`<div class="modal navmodal"><div class="mback" data-ui="navClose"></div><div class="mbody navpanel${s==='records'?' wide':''}">${panel}</div></div>`:''}`;
 }
 // 全画面で重ねて出す設定・チュートリアルのウィンドウ（ハンバーガーメニューから）
-function overlaysHTML(){ return settingsModalHTML()+tutorialModalHTML()+(typeof netNoticeHTML==='function'?netNoticeHTML():'');
+function overlaysHTML(){ return settingsModalHTML()+tutorialModalHTML()+surrenderModalHTML()+(typeof netNoticeHTML==='function'?netNoticeHTML():'');
+}
+// 降参の確認（メニューの「降参」から。UI.surr）。RULES.drawTurn ターン以上なら引き分け、観戦は打ち切り（引き分け）
+// ローカル対戦は同じ画面なので、どちらが降参するかを選ぶ。CPU戦はプレイヤー、オンラインは自分
+const surrenderLabel = ()=>G.mode==='watch'?'打ち切り':surrenderDraw()?'引き分けにする':'降参';
+function surrenderModalHTML(){
+  if(!UI.surr||!canSurrender()) return '';
+  const close='<button class="ghost" data-ui="closeSurrender">やめる</button>', dt=RULES.drawTurn||100;
+  let msg, btns;
+  if(G.mode==='watch'){ msg='観戦を打ち切って、引き分けで終えますか？'; btns=`<button class="primary" data-a="surrender">打ち切る</button>`; }
+  else if(surrenderDraw()){ msg=`${dt}ターン以上たっているので、降参すると<b>引き分け</b>になります。終えますか？`; btns=`<button class="primary" data-a="surrender">引き分けで終える</button>`; }
+  else if(G.mode==='pvp'&&!(typeof netOn==='function'&&netOn())){ msg=`どちらが降参しますか？降参した側の負けになります。<br><small class="sub">${dt}ターン以上たってからなら引き分けになります。</small>`;
+    btns=[0,1].map(pid=>`<button data-a="surrender" data-pid="${pid}">${esc(G.players[pid].name)}が降参</button>`).join(''); }
+  else { msg=`降参すると<b>負け</b>になります。よろしいですか？<br><small class="sub">${dt}ターン以上たってからなら引き分けになります（今 ${G.turn}ターン目）。</small>`; btns=`<button class="primary" data-a="surrender">降参する</button>`; }
+  return `<div class="modal navmodal"><div class="mback" data-ui="closeSurrender"></div><div class="mbody navpanel"><p class="navtitle">${surrenderLabel()}</p><p>${msg}</p><div class="row mt">${close}${btns}</div></div></div>`;
 }
 
 // ---------- 描画 ----------
@@ -994,6 +1008,8 @@ function render(){
   document.body.classList.toggle('lock',otherActing());
   const ab=document.querySelector('#autobtn'), spd=document.querySelector('#spd');
   ab.hidden=screen!=='battle'; ab.textContent=`オート：${UI.auto?'ON':'OFF'}`; ab.classList.toggle('on',UI.auto);
+  const sb=document.querySelector('#surbtn'); if(sb){ sb.hidden=screen!=='battle'||!canSurrender(); sb.textContent=surrenderLabel(); }
+  if(!canSurrender()) UI.surr=false;
   spd.hidden=screen!=='battle'; spd.textContent=`速度：${G.speed<=150?'最速':G.speed<500?'速い':'普通'}`;
   document.body.classList.toggle('menuopen',UI.menu);
   document.querySelector('#menubtn').setAttribute('aria-expanded',UI.menu?'true':'false');
@@ -1093,7 +1109,7 @@ function scheduleAuto(delay=AUTO_DELAY){
 }
 
 // ---------- 入力 ----------
-const FREE_ACTIONS=['restart','rematch','toggleSpeed','useDefaultData'];
+const FREE_ACTIONS=['restart','rematch','toggleSpeed','useDefaultData','surrender'];
 function uiAct(a,ds){
   switch(a){
     case 'detail': UI.detail=ds.uid; break;
@@ -1116,6 +1132,8 @@ function uiAct(a,ds){
     case 'navDiff': UI.nav.diff=ds.diff; break;
     case 'navKind': UI.nav.step='kind'; break;
     case 'openTotal': UI.result='total'; break;
+    case 'askSurrender': UI.surr=true; break;
+    case 'closeSurrender': UI.surr=false; break;
     case 'openSettings': UI.settings=true; break;
     case 'closeSettings': UI.settings=false; break;
     case 'openTutorial': UI.tut=true; break;
@@ -1177,6 +1195,7 @@ document.addEventListener('click',e=>{
   if(u){ uiAct(u.dataset.ui,u.dataset); return; }
   const b=e.target.closest('[data-a]'); if(!b||b.disabled) return;
   UI.omenu=false;
+  if(b.dataset.a==='surrender') UI.surr=false;
   if(b.dataset.a==='restart'&&!b.dataset.keepnav) UI.nav={s:'top',step:'rule'}; // 試合から戻るときはトップメニューへ（編成の「戻る」は直前の選択画面へ）
   if(b.dataset.view) UI.setupView=b.dataset.view;
   if(b.dataset.a==='setupMaster'&&b.classList.contains('mtile')) UI.mfold=!b.classList.contains('sel'); // 選んだら畳む／外したら開く

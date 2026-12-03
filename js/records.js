@@ -10,7 +10,7 @@ function lsGet(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)); return 
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 
 // ---------- 戦績 ----------
-// cpu[rule][level]={w,l} / pvp[rule]={n} / arcade[rule][diff]={battles,wins,clears,best,minCont,bestTurns} / units[id]={use,win,dealt,kills}
+// cpu[rule][level]={w,l,d?}（d＝引き分け） / pvp[rule]={n} / arcade[rule][diff]={battles,wins,clears,best,minCont,bestTurns} / units[id]={use,win,dealt,kills}
 const recEmpty = ()=>({v:1, cpu:{}, pvp:{}, arcade:{}, units:{}});
 function recLoad(){ const r=lsGet(REC_KEY,null); return r&&r.v===1?{...recEmpty(),...r}:recEmpty(); }
 function recReset(){ try{ localStorage.removeItem(REC_KEY); }catch(e){} }
@@ -23,7 +23,7 @@ function recordMatch(){
     if(w===0){ a.wins++; a.best=Math.max(a.best,A.stage+1);
       if(arcadeLast()){ const c=A.continues||0, t=A.results.reduce((s,r)=>s+r.turn,0)+G.turn;
         a.clears++; a.minCont=a.minCont==null?c:Math.min(a.minCont,c); a.bestTurns=a.bestTurns==null?t:Math.min(a.bestTurns,t); } }
-  }else if(cpu){ const c=at(at(R.cpu,G.rule,{}),G.level,{w:0,l:0}); if(w===0) c.w++; else c.l++; }
+  }else if(cpu){ const c=at(at(R.cpu,G.rule,{}),G.level,{w:0,l:0}); if(w===0) c.w++; else if(w===-1) c.d=(c.d||0)+1; else c.l++; } // w=-1＝引き分け（降参したときに RULES.drawTurn ターン以上）
   else at(R.pvp,G.rule,{n:0}).n++;
   // キャラごと：CPU戦は自分の側だけ、ローカル対戦は両方
   (cpu?[0]:[0,1]).forEach(pid=>{ const P=G.players[pid];
@@ -44,7 +44,7 @@ function recordsBodyHTML(){
   const dfs=[...Object.keys(ARCADE.diffs).flatMap(d=>[d,d+'+e']),...['raid','rogue'].flatMap(k=>Object.keys(ARC_KINDS[k].cfg().diffs).map(d=>d+'+'+k))];
   const sec=(t,body)=>`<div class="recsec"><h3>${t}</h3>${body}</div>`, none='<p class="sub small">まだ記録がありません。</p>';
   const table=(head,rows)=>`<div class="rtablewrap"><table class="rtable"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
-  const cpuRows=rules.filter(k=>R.cpu[k]).map(k=>`<tr><th>${esc(RULESETS[k].name)}</th>${lvs.map(l=>{ const c=R.cpu[k][l]; return `<td>${c?`${c.w}勝${c.l}敗<small class="sub"> ${recPct(c.w,c.w+c.l)}</small>`:'—'}</td>`; }).join('')}</tr>`);
+  const cpuRows=rules.filter(k=>R.cpu[k]).map(k=>`<tr><th>${esc(RULESETS[k].name)}</th>${lvs.map(l=>{ const c=R.cpu[k][l]; return `<td>${c?`${c.w}勝${c.l}敗${c.d?`${c.d}分`:''}<small class="sub"> ${recPct(c.w,c.w+c.l)}</small>`:'—'}</td>`; }).join('')}</tr>`);
   const arcRows=rules.filter(k=>R.arcade[k]).flatMap(k=>dfs.filter(d=>R.arcade[k][d]).map(d=>{ const a=R.arcade[k][d], [dk,sk]=d.split('+'), en=sk==='e', kind=ARC_KINDS[sk]?sk:'arcade', df=ARC_KINDS[kind].cfg().diffs[dk];
     if(!df) return '';
     return `<tr><th>${kind==='arcade'?esc(RULESETS[k].name):ARC_KINDS[kind].name}<small class="sub"> ${esc(df.name)}${en?' エンドレス':''}</small></th>${en

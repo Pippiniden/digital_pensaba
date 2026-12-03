@@ -34,6 +34,7 @@ function netAct(type,p){
   if(NET.hold) return true;                                 // 中断中：つなぎ直すまで何も進めない         // タイトルに戻る＝退出。このあとふつうに newGame する
   if(NET.me===1){ netSend({t:'a',type,p}); return true; }   // ゲスト：ホストへ送るだけ
   if(NET.remote) return false;                              // ホスト：ゲストから届いた操作を実行中
+  if(type==='surrender'){ p.pid=0; return false; }          // ホスト：降参は相手の番でもできる（自分＝プレイヤー1）
   return type!=='rematch'&&netWaiting();                    // ホスト：相手の番の操作は捨てる
 }
 const netTapOn = ()=>NET.on&&NET.me===0;
@@ -108,7 +109,8 @@ function netRecv(data){
   }
   // ホスト：ゲストの操作。ゲストの番（決着後は「もう一度」だけ）で、許された操作だけ実行する
   if(m.t==='a'&&typeof m.type==='string'&&ACTIONS[m.type]&&!NET_BAN.includes(m.type)){
-    if(G.phase==='over'?m.type!=='rematch':(['mode','init','stage'].includes(G.phase)||actor()!==1)) return;
+    if(m.type==='surrender'){ if(!canSurrender()) return; m.p={pid:1}; } // 降参：ゲストの番でなくてもよい。降参するのは必ずゲスト
+    else if(G.phase==='over'?m.type!=='rematch':(['mode','init','stage'].includes(G.phase)||actor()!==1)) return;
     NET.remote=true; try{ act(m.type,m.p&&typeof m.p==='object'?m.p:{}); }catch(e){ console.error('[net] act',m.type,e); NET.lastErr=`操作 ${m.type} の処理でエラー（${netErrText(e)}）`; throw e; }finally{ NET.remote=false; }
   }
 }

@@ -1115,6 +1115,15 @@ function win(pid){ const first=G.winner==null; G.winner=pid; G.phase='over';
   if(m&&!m.out) say(m,'win',{other:LAST_KO[1-pid]||null});
   if(w) say(w,'win',{other:LAST_KO[1-pid]||null});
   if(lm) say(lm,'defeat',{other:w||null}); }
+// 引き分け（G.winner=-1）。降参したときに RULES.drawTurn ターン以上たっていたらこちら。G.winner!=null で「決着済み」、勝ち判定（===0 / ===1）にはならない
+function drawGame(){ const first=G.winner==null; G.winner=-1; G.phase='over';
+  if(first&&typeof recordMatch==='function'&&!(typeof cpuInRollout!=='undefined'&&cpuInRollout)) recordMatch();
+  log(G.mode==='watch'?'観戦を打ち切り（引き分け）':`${G.turn}ターン経過のため、引き分け`,'good');
+  phaseFx('DRAW','引き分け',{big:true,pid:0,end:true}); }
+const isDraw = ()=>G.winner===-1;
+// 降参できる場面（戦闘中で、まだ決着していない）
+const canSurrender = ()=>G.turn>=1&&!['mode','init','setup','draft','stage','reward','over'].includes(G.phase);
+const surrenderDraw = ()=>G.turn>=(RULES.drawTurn||100)||G.mode==='watch';
 // ---------- アーケード（CPUと連戦。ARCADE＝rules.js） ----------
 // 流れ：chooseMode(arcade) → 編成（プレイヤーだけ）→ phase 'stage'（ステージ紹介）→ arcadeGo で対戦 → 勝ったら arcadeNext で次の 'stage' …
 // G.arcade：diff＝難易度 / stage＝今のステージ（0始まり）/ picks・mpick＝プレイヤーの編成（全ステージ共通）/ leads＝これまでの相手の先頭 / results＝終わったステージの記録
@@ -1868,6 +1877,15 @@ const ACTIONS = {
     resolveDamage();
   },
   endTurn(){ if(G.phase==='end') endPhase(); },
+  // 降参：p.pid の側が負け（CPU戦はプレイヤー、オンラインのゲストはホスト側で 1 に固定）。RULES.drawTurn ターン以上なら引き分け、観戦はいつでも引き分けで打ち切り
+  surrender(p){
+    if(!canSurrender()) return;
+    if(surrenderDraw()){ drawGame(); return; }
+    const q=p.pid==null||p.pid===''?NaN:+p.pid, pid=G.mode==='cpu'?0:(q===0||q===1?q:actor());
+    if(G.cpu[pid]) return;
+    log(`${esc(G.players[pid].name)} が降参しました`,'bad');
+    win(1-pid);
+  },
 };
 function act(type,p={}){
   if(!ACTIONS[type]) return;
