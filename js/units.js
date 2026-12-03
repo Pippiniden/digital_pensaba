@@ -461,7 +461,7 @@ const DEFAULT_UNITS = [
     "ult":{"name":"統一王の覇光","c":"R","eff":[{"k":"dmg","t":"enemy_all","v":330},{"k":"pierce","t":"self","v":0,"turns":1,"at":"pre"},{"k":"ignoreDef","t":"self","v":0,"turns":1,"at":"pre"}],"ruby":"ユナイテッド・キングス・レガリア"}
   },
   {
-    "id":"mnesarete", "name":"ネサレテ", "cls":"アーチャー", "cost":5, "hp":750,
+    "id":"mnesarete", "name":"ネサレテ", "cls":"アーチャー", "cost":5, "hp":720,
     "traits":["混沌","善","天","神性","女性","人型"],
     "fit":{"face":{"x":50,"y":20,"z":100},"card":{"x":93,"y":12,"z":100},"np":{"x":50,"y":12,"z":103},"cut":{"x":0,"y":4,"z":92},"tile":{"x":50,"y":42,"z":115}},
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%cd%a5%b5%a5%ec%a5%c6%a1%a6%a5%a2%a5%d5%a5%ed%a5%c7%a5%a3%a5%c6",
@@ -496,7 +496,7 @@ const DEFAULT_UNITS = [
       {"name":"閨に咲くパンデモス","eff":[{"k":"np","t":"self","v":10},{"k":"debuffUp","t":"self","v":2,"turns":3},{"k":"regenNp","t":"self","v":5,"turns":3},{"k":"regenHp","t":"self","v":40,"turns":3}],"rank":"A"},
       {"name":"情欲の迷路","eff":[{"k":"atkDown","t":"enemy_all","v":15,"turns":3},{"k":"defDown","t":"enemy_all","v":15,"turns":3},{"k":"critDown","t":"enemy_all","v":1,"turns":3},{"k":"np","t":"enemy_all","v":-10}]}
     ],
-    "ult":{"name":"明星失墜","c":"R","eff":[{"k":"charm","t":"enemy_all","v":0,"turns":1,"chance":3},{"k":"atkVs","t":"enemy_all","v":100,"turns":1,"vs":"charm"},{"k":"dmg","t":"enemy_all","v":300}],"ruby":"イ・プトスィ・トゥ・エロタ"}
+    "ult":{"name":"明星失墜","c":"R","eff":[{"k":"charm","t":"enemy_all","v":0,"turns":1,"chance":3},{"k":"atkVs","t":"self","v":50,"turns":1,"vs":"charm"},{"k":"dmg","t":"enemy_all","v":280}],"ruby":"イ・プトスィ・トゥ・エロタ"}
   },
   {
     "id":"hanzo", "name":"服部半蔵", "cls":"ランサー", "cost":4, "hp":650,
@@ -2288,7 +2288,7 @@ const DEFAULT_UNITS = [
     "ult":{"name":"轢き潰す流星群","c":"R","eff":[{"k":"dmg","t":"enemy_all","v":300},{"k":"selfDmg","t":"ally_all","v":50}],"ruby":"メテオールレーンネッツ・パラード"}
   },
   {
-    "id":"hipponoos", "name":"ヒッポノオス", "cls":"ライダー", "cost":3, "hp":550,
+    "id":"hipponoos", "name":"ヒッポノオス", "cls":"ライダー", "cost":3, "hp":580,
     "traits":["混沌","善","天","男性","人型","神性","ギリシャ","騎乗","ギリシャ神話系男性"],
     "link":"https://seesaawiki.jp/kagemiya/d/%a5%d2%a5%c3%a5%dd%a5%ce%a5%aa%a5%b9",
     "lines":{
