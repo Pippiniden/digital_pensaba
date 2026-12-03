@@ -50,7 +50,7 @@ const DEFAULT_MASTERS = [
       {"label":"強化魔術","eff":[{"k":"atk","t":"ally_svt","v":20}]},
       {"label":"精密狙撃","eff":[{"k":"dmg","t":"enemy_master","v":100}]},
       {"label":"投影魔術","eff":[{"k":"atk","t":"ally_svt","v":20,"color":"R"},{"k":"onAtkNp","t":"ally_svt","v":10,"color":"B"},{"k":"onAtkStar","t":"ally_svt","v":3,"color":"G"}],"line":["トレース……オン"]},
-      {"label":"干将・莫耶","eff":[{"k":"dmg","t":"enemy_svt","v":50},{"k":"def","t":"enemy_svt","v":10}]},
+      {"label":"干将・莫耶","eff":[{"k":"dmg","t":"enemy_svt","v":50},{"k":"defDown","t":"enemy_svt","v":10}]},
       {"label":"深呼吸","eff":[{"k":"desc","t":"self","v":0,"text":"衛宮士郎は呼吸を落ち着かせた"}]}
     ],
     "spells":[
@@ -66,7 +66,7 @@ const DEFAULT_MASTERS = [
       {"label":"応急手当","eff":[{"k":"heal","t":"ally_svt","v":30}]},
       {"label":"瞬間強化","eff":[{"k":"atk","t":"ally_svt","v":10}]},
       {"label":"魔力放出","eff":[{"k":"atk","t":"ally_svt","v":20,"times":20,"color":"R"}]},
-      {"label":"緊急回避","eff":[{"k":"evade","t":"enemy_svt","v":0,"times":1}]},
+      {"label":"緊急回避","eff":[{"k":"evade","t":"ally_svt","v":0,"times":1}]},
       {"label":"様子見","eff":[{"k":"desc","t":"svt","v":0,"text":"藤丸立香は様子を見ている"}]},
       {"label":"様子見","eff":[{"k":"desc","t":"self","v":0,"text":"藤丸立香は様子を見ている"}]}
     ],
@@ -141,7 +141,7 @@ const DEFAULT_MASTERS = [
       {"label":"変幻自在の攻撃だ！","eff":[{"k":"onAtkNp","t":"svt","v":10,"color":"B"}],"line":["サーヴァントバトル！　コマンド・オーダー！"]},
       {"label":"必殺の作戦だ！","eff":[{"k":"atk","t":"ally_svt","v":30,"color":"R"},{"k":"onAtkNp","t":"ally_svt","v":10,"color":"B"},{"k":"onAtkStar","t":"ally_svt","v":4,"color":"G"}],"line":["とびっきりの作戦、いくぞ！"]},
       {"label":"ひらめき","eff":[{"k":"desc","t":"svt","v":0,"text":"コータは何かひらめいたようだ"}],"line":["そうか、そうだったのか！","わかったぞ！"]},
-      {"label":"スピードで撹乱しろ！","eff":[{"k":"onAtkStar","t":"enemy_master","v":4,"color":"G"}],"line":["スピードで攻めろ！","サーヴァントバトル！　コマンド・オーダー！"]}
+      {"label":"スピードで撹乱しろ！","eff":[{"k":"onAtkStar","t":"svt","v":4,"color":"G"}],"line":["スピードで攻めろ！","サーヴァントバトル！　コマンド・オーダー！"]}
     ],
     "spells":[
       {"name":"コマンド：リカバリー","eff":[{"k":"heal","t":"ally_svt","v":200}],"line":["みんな、大丈夫か！？"]},

@@ -370,7 +370,7 @@ const issueFaceNo=x=>{ const m=/^出目(\d)/.exec(x.msg||''); return m?+m[1]-1:n
 
 // ---------- マスター（泥ペンマス：マスタールール用） ----------
 // { id, name, cls:'マスター', cost, hp,
-//   faces:[ {label, eff:Eff[]} ×6 ]   補助：出た面の効果をこのターンだけ適用（eff が空なら「無」。効果に turns≥2 があればそのターン数＝自分の終了フェイズをその回数迎えるまで）
+//   faces:[ {label, eff:Eff[]} ×6 ]   補助：出た面の効果を1ターン（次の自分のターン開始まで）適用（eff が空なら「無」。効果に turns≥2 があればそのターン数＝自分のターン開始をその回数迎えるまで）
 //   spells:[ {name, ruby?, eff:Eff[]} ×3 ] } 令呪：1試合1回、3つから1つ選ぶ
 // 効果の対象は TGT_BY_CTX.master（self＝マスター自身）
 function normalizeMaster(m){
@@ -811,7 +811,7 @@ function fxText(e){
   }
   if(e.scale) s+=`［${scaleText(e.scale)}］`;
   if(e.grow) s+=`［毎ターン+${e.grow}${e.growMax?`（最大${e.growMax}）`:''}］`;
-  const dur=[e.times!=null?`${e.times}回`:'', e.turns===0?'ターン無制限':e.turns!=null?`${e.turns}T`:typeof e.tmp==='number'?`${e.tmp}T`:''].filter(Boolean).join('・'); // tmp が数＝マスターの補助の複数ターン効果（残り）
+  const dur=[e.times!=null?`${e.times}回`:'', e.turns===0?'ターン無制限':e.turns!=null?`${e.turns}T`:e.tmp===true?'1T':typeof e.tmp==='number'?`${e.tmp}T`:''].filter(Boolean).join('・'); // tmp が数＝マスターの補助の複数ターン効果（残り）
   return s+(dur?`(${dur})`:'')+(e.cond?`［${condText(e.cond,FX[e.k]&&FX[e.k].condUse)}］`:'')+(e.chance?`［ロール${e.chance}以下］`:'')+(e.sure?'［解除・無効不可］':'')+(EFF_AT[e.at]&&e.k!=='dmg'?`［${EFF_AT[e.at]}］`:'');
 }
 // 発動型の中の効果を1つずつ（対象の「その場面の相手」は場面ごとの呼び名）

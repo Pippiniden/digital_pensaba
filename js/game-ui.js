@@ -162,14 +162,14 @@ function masterPromptHTML(){
   if(rs.mTeam){ // マスターチーム：補助か令呪（3画・同じ効果は1回）
     const can=canDeclareSpell();
     return `<p>${TERMS.player}の行動を1つ選びます。</p><div class="row mopts">
-      <button class="primary" data-a="masterSupport" title="${TERMS.player}の鉛筆を振り、出た面の効果をこのターンだけ適用">🎲 ${MASTER_ACTS.support}</button>
+      <button class="primary" data-a="masterSupport" title="${TERMS.player}の鉛筆を振り、出た面の効果を1ターン（次の自分のターン開始まで）適用">🎲 ${MASTER_ACTS.support}</button>
       ${d.spells.map((s,i)=>`<button data-a="masterSpell" data-i="${i}" ${can&&!P.spellUsed[i]?'':'disabled'} title="${esc(spellText(s))}（行動回数-1）">${esc(s.name)}${P.spellUsed[i]?'（使用済み）':''}</button>`).join('')}</div>
       <p class="sub small">令呪は残り${P.spellLeft}画。使うと行動回数が1回減ります${can||!P.spellLeft?'':`（${TERMS.unit}が1騎でも行動0回のターンは使えません）`}。</p>`;
   }
   if(UI.spellPick) return `<p>★${rs.spellNowStars}（クリティカルLv4）を消費して、令呪をすぐに使います。</p><div class="row mopts"><button class="back" data-ui="spellPick">戻る</button>${spells('masterSpell','data-now="1"')}</div>`;
   const atkM=em&&!em.out, evac=atkM&&G.players[em.pid].evac, canSp=canDeclareSpell();
   return `<p>${TERMS.player}の行動を1つ選びます。</p><div class="row mopts">
-    <button class="primary" data-a="masterSupport" title="${TERMS.player}の鉛筆を振り、出た面の効果をこのターンだけ適用">🎲 ${MASTER_ACTS.support}</button>
+    <button class="primary" data-a="masterSupport" title="${TERMS.player}の鉛筆を振り、出た面の効果を1ターン（次の自分のターン開始まで）適用">🎲 ${MASTER_ACTS.support}</button>
     <button data-a="masterAttack" data-to="svt" ${es?'':'disabled'} title="相手の${TERMS.unit}にコスト×${rs.masterAtk.svt}">${MASTER_ACTS.attack}：${TERMS.unit} ${es?masterAtkDmg(m,es):''}</button>
     <button data-a="masterAttack" data-to="master" ${atkM?'':'disabled'} title="相手の${TERMS.player}にコスト×${rs.masterAtk.master}${evac?'（退避中なので当たらない）':''}">${MASTER_ACTS.attack}：${TERMS.player} ${atkM?masterAtkDmg(m,em):''}${evac?'（退避中）':''}</button>
     <button data-a="masterSpell" ${canSp?'':'disabled'} title="このターンの以降のフェイズをスキップし、次の${TERMS.player}フェイズに3つの中から1つ使う（1試合1回）">${MASTER_ACTS.spell}：宣言</button>
@@ -431,7 +431,7 @@ function tutorialModalHTML(){
   return `<div class="modal navmodal"><div class="mback" data-ui="closeTutorial"></div><div class="mbody navpanel"><div class="navbar"><button class="back" data-ui="closeTutorial">閉じる</button></div><p class="navtitle">チュートリアル</p>${rulesGuideHTML(false)}${statusGuideHTML(false)}</div></div>`;
 }
 function masterDetailHTML(d,m){
-  const fx=m&&m.fx.length?`<h4>効果</h4><div class="fxs open">${m.fx.map(e=>`<span class="chip fx ${FX[e.k].buff?'buff':'debuff'}">${fxText(e)}${e.tmp===true?'（このターン）':''}</span>`).join('')}</div>`:'';
+  const fx=m&&m.fx.length?`<h4>効果</h4><div class="fxs open">${m.fx.map(e=>`<span class="chip fx ${FX[e.k].buff?'buff':'debuff'}">${fxText(e)}</span>`).join('')}</div>`:'';
   const P=m&&G.players[m.pid], rs=RULESETS.master;
   return `<div class="udetail">
     <div class="udtop">
@@ -443,7 +443,7 @@ function masterDetailHTML(d,m){
     </div>
     ${fx}
     ${d.link?`<div class="udlink"><button class="linkbtn" data-ui="openLink" data-url="${esc(d.link)}" title="${esc(d.link)}">キャラクター設定を見る ↗</button><small class="sub">別タブで開きます</small></div>`:''}
-    <h4>${MASTER_ACTS.support}（出た面の効果をこのターンだけ）</h4>
+    <h4>${MASTER_ACTS.support}（出た面の効果を1ターン）</h4>
     <div class="skl">${d.faces.map((f,i)=>sklBlockHTML(`出目${i+1}`,f.label?esc(f.label):(f.eff.length?'':'<span class="sub">―</span>'),f.eff.length?effLines(f.eff,null,mTLabel):[],{cls:f.eff.length?'':'locked'})).join('')}</div>
     <h4>${MASTER_ACTS.spell}（${ruleset().mTeam?`${ruleset().spells}画・同じ効果は1回・使うと行動-1`:'1試合1回・3つから1つ'}）${P?`<small class="sub"> ${P.spell==='decl'?'宣言中':`残り${P.spellLeft}画`}</small>`:''}</h4>
     <div class="skl">${d.spells.map((s,i)=>sklBlockHTML(`${i+1}画`,ultNameHTML(s),s.eff.length?effLines(s.eff,null,spellTgt):[],{cls:P&&P.spellUsed[i]?'locked':'',note:P&&P.spellUsed[i]?'使用済み':''})).join('')}</div>

@@ -354,7 +354,7 @@ function debuffRate(src,e){
   }
   return null;
 }
-// o.tmp：マスターの補助（既定はこのターンだけ）。付いた効果は終了フェイズで消える。面の効果に turns≥2 があれば、自分の終了フェイズをその回数迎えるまで続く
+// o.tmp：マスターの補助（既定は1T＝次の自分のターン開始まで。相手の手番にも働く）。面の効果に turns≥2 があれば、自分のターン開始をその回数迎えるまで続く（beginTurn）
 // o.src：効果の出どころ {kind:'skill'|'ult'|'face'|'master'|'spell', i?}（付いた状態に src として残す。画面には出さない。fxFromSkill など）
 // o.other：発動型の中の効果を出すとき。t:'target' はこの1体（null なら効果なし）
 function applyEffects(src,effs,picked,o={}){
@@ -1037,12 +1037,16 @@ function beginTurn(){
   phaseFx(`TURN ${G.turn}`,`${G.players[G.cur].name}の手番`,{big:true,pid:G.cur});
   bossRage(); // ボスレイド：HPが半分以下になったボスは怒る
   // ① ターン開始：ターン開始時○○ を発動してから、このプレイヤーが付与した効果の残りターン-1
+  // （ターン開始時発動で今付いた効果は数えない。数えると1Tの効果がその場で切れる）
+  const old=new Set(ALLM().flatMap(u=>u.fx));
   turnStartEffects();
   const delay=[];
   ALLM().forEach(u=>{
-    u.fx.forEach(e=>{ if(e.owner!==G.cur) return; if(e.turns!=null) e.turns--;
+    u.fx.forEach(e=>{ if(e.owner!==G.cur||!old.has(e)) return; if(e.turns!=null) e.turns--;
+      // マスターの補助（tmp）：1T（true）は次の自分のターン開始で切れる。複数ターン（数）は残りを-1（1になったら true）
+      if(e.tmp){ if(e.tmp===true) e.tmpEnd=true; else { e.tmp--; if(e.tmp<=1) e.tmp=true; } }
       if(e.grow&&e.turns!==0){ const v=e.growMax?Math.min(e.growMax,e.v+e.grow):e.v+e.grow; if(v!==e.v){ e.v=v; log(`${nm(u)}の ${fxText(e)}`,'sub'); } } }); // 毎ターン上昇（切れるターンには上げない）
-    const ex=u.fx.filter(e=>e.turns!=null&&e.turns<=0);
+    const ex=u.fx.filter(e=>(e.turns!=null&&e.turns<=0)||e.tmpEnd);
     if(ex.length){ u.fx=u.fx.filter(e=>!ex.includes(e)); clampHp(u); syncU(u); log(`${nm(u)}の ${ex.map(fxName).join('・')} が終了`,'sub');
       const d=ex.filter(e=>e.k==='delayFx'); if(d.length&&!u.out) delay.push([u,d]); }
   });
@@ -1088,10 +1092,8 @@ function endPhase(){
   }));
   alive(G.cur).forEach(u=>{ if(!u.out) fireTrig(u,'endFx',[],{pop:true}); }); // ターン終了時発動（弱体ダメージのあと）
   hitEffects();
-  // マスターの補助の効果：このターンだけのものを消し、複数ターンのもの（tmp が数）は残りを-1
-  ALLM().forEach(u=>{ if(!u.fx.some(e=>e.tmp&&e.owner===G.cur)) return;
-    u.fx=u.fx.filter(e=>{ if(!e.tmp||e.owner!==G.cur) return true; if(e.tmp===true||e.tmp<=1) return false; e.tmp--; if(e.tmp<=1) e.tmp=true; return true; });
-    clampHp(u); syncU(u); });
+  // マスターの補助の効果は、ほかの1Tの効果と同じく次の自分のターン開始で切れる（beginTurn）。
+  // 終了フェイズで消すと、被ダメージ減少・回避や敵への弱体が相手の手番で働かない
   G.players[G.cur].stars=G.gen; (G.starsGen||(G.starsGen=[0,0]))[G.cur]+=G.gen;
   log(`${esc(G.players[G.cur].name)}：${TERMS.star}を${G.gen}個獲得（次のターンに使用）`);
   ALL().forEach(u=>u.face=null); // このターンの出目・コマンドの表示は次のターンに持ち越さない
@@ -1687,11 +1689,11 @@ const ACTIONS = {
     else toSkillPhase();
   },
   // ---------- マスターフェイズ（マスタールール） ----------
-  // 補助：マスターの鉛筆を振り、出た面の効果を適用（既定はこのターンだけ。面の効果に turns があればそのターン数。無なら何も起きない）
+  // 補助：マスターの鉛筆を振り、出た面の効果を適用（既定は1T＝次の自分のターン開始まで。面の効果に turns があればそのターン数。無なら何も起きない）
   masterSupport(){
     const m=masterReady(); if(!m) return;
     const d=D(m.def), f=roll(), face=d.faces[f];
-    log(`${MASTER_ACTS.support}：${nm(m)} 出目${f+1} → ${face.eff.length?`${face.label?`「${esc(face.label)}」`:''}${face.eff.some(e=>e.turns>1||e.turns===0)?'':'（このターンのみ）'}`:'何も起きない'}`, face.eff.length?'good':'sub');
+    log(`${MASTER_ACTS.support}：${nm(m)} 出目${f+1} → ${face.eff.length?`${face.label?`「${esc(face.label)}」`:''}${face.eff.some(e=>e.turns>1||e.turns===0)?'':'（1T）'}`:'何も起きない'}`, face.eff.length?'good':'sub');
     fxEmit({t:'skill',uid:m.uid,head:`${MASTER_ACTS.support}・出目${f+1}`,name:face.eff.length?face.label:'',picked:allLabel(face.eff),
       lines:face.eff.length?effLines(face.eff,null,mTLabel):['何も起きない']});
     if(face.eff.length) say(m,'support',{own:face.line});

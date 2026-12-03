@@ -552,8 +552,8 @@ const bossAdjInputs = u=>Object.entries(BOSS_ADJ).map(([k,c])=>`<label class="mi
 const numIn=(p,v,label,ref)=>`<label class="mini${ref?' hasref':''}"><span>${label}</span><input type="number" data-p="${p}" data-t="num" value="${v}">${ref?`<small class="uref" data-uref="${ref}" data-rp="${p}"></small>`:''}</label>`;
 const memoIn=d=>`<label class="wide">メモ（ゲーム中では使いません）<textarea data-p="memo" data-t="optstr" rows="${Math.max(2,String(d.memo||'').split(String.fromCharCode(10)).length)}" placeholder="調整の意図や、あとで直したいところなど">${esc(d.memo||'')}</textarea></label>`;
 const optNum=(p,v,label)=>`<label class="mini"><span>${label}</span><input type="number" min="0" data-p="${p}" data-t="optnum" value="${v??''}" placeholder="-"></label>`;
-// マスターの補助の面のターン数：空＝1ターン（このターンだけ・既定）。2以上は自分の終了フェイズをその回数迎えるまで
-const faceTurns=(p,v)=>`<label class="mini" title="既定はこのターンだけ。2ターン以上なら、自分の終了フェイズをその回数迎えるまで続きます。0はターンでは消えません（回数を使い切るまで）"><span>ターン</span><select data-p="${p}" data-t="optnum0">${opt('','1（このターン）',v>1||v===0?v:'')}${opt(0,'0（ターン無制限）',v===0?0:'')}${[2,3,4,5].map(n=>opt(n,`${n}`,v)).join('')}${v>5?opt(v,`${v}`,v):''}</select></label>`;
+// マスターの補助の面のターン数：空＝1ターン（次の自分のターン開始まで・既定）。2以上は自分のターン開始をその回数迎えるまで
+const faceTurns=(p,v)=>`<label class="mini" title="既定は1ターン（次の自分のターン開始まで。相手の手番にも効きます）。2ターン以上なら、自分のターン開始をその回数迎えるまで続きます。0はターンでは消えません（回数を使い切るまで）"><span>ターン</span><select data-p="${p}" data-t="optnum0">${opt('','1（既定）',v>1||v===0?v:'')}${opt(0,'0（ターン無制限）',v===0?0:'')}${[2,3,4,5].map(n=>opt(n,`${n}`,v)).join('')}${v>5?opt(v,`${v}`,v):''}</select></label>`;
 
 // 選択画面のタイルの見た目（3:4）と説明。左右・上下は「中央に持ってきたい点」、拡大すると動かせる
 function tileFitHint(u){ return `<span class="imgprev tprevw" data-imgprev="tile"><span class="tprev">${unitImg(u,'tile','',u.name)}</span></span><small class="sub">選ぶ画面の枠の見え方。拡大すると、左右・上下で見せたい場所を中央へ寄せられます（初期値はキャラクター画像と同じ）</small>`; }
